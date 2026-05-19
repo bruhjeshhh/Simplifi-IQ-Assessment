@@ -9,10 +9,20 @@ Gracefully degrades when data is unavailable.
 
 import os
 import re
+import json
 import logging
 import requests
 from bs4 import BeautifulSoup
 logger = logging.getLogger(__name__)
+
+def _claude_client():
+    """Lazy Anthropic client — only when ANTHROPIC_API_KEY is set."""
+    api_key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
+    if not api_key:
+        return None
+    from anthropic import Anthropic
+    return Anthropic(api_key=api_key)
+
 
 HEADERS = {
     "User-Agent": (
@@ -219,4 +229,113 @@ def _scrape_based_enrich(lead: dict, scraped: dict) -> dict:
         ],
         "data_confidence": confidence,
         "_enrichment_source": "scrape",
+    }
+
+
+def _ai_enrich(lead: dict, scraped: dict) -> dict:
+    prompt = f"""
+You are a B2B business analyst. Based on the information below about a company, 
+produce a structured JSON analysis to power a personalized outreach report.
+
+## Lead Info
+- Company: {lead['company']}
+- Website: {lead.get('website', 'not provided')}
+- Industry: {lead.get('industry', 'not provided')}
+- Contact name: {lead['name']}
+- Contact role: {lead.get('role', 'not provided')}
+- Pain points mentioned: {lead.get('pain_points', 'not provided')}
+
+## Scraped Website Data
+- Page title: {scraped.get('title', '')}
+- Meta description: {scraped.get('description', '')}
+- OG description: {scraped.get('og_description', '')}
+- Keywords: {scraped.get('keywords', '')}
+- Raw text (first 3000 chars): {scraped.get('raw_text', '')[:2000]}
+
+## Instructions
+Return ONLY a valid JSON object with these exact keys. Infer from context; if truly unknown say "Not publicly available".
+
+{{
+  "company_summary": "2-3 sentence professional description of what the company does",
+  "industry": "primary industry/sector",
+  "target_customers": "who they serve (B2B/B2C, verticals, company sizes)",
+  "key_value_proposition": "their core value prop in one sentence",
+  "estimated_size": "startup / SMB / mid-market / enterprise (infer from signals)",
+  "likely_tech_stack": ["list", "of", "likely", "technologies", "or", "tools"],
+  "business_model": "SaaS / services / e-commerce / marketplace / etc.",
+  "key_challenges": [
+    "Challenge 1 likely faced by this type of company",
+    "Challenge 2",
+    "Challenge 3"
+  ],
+  "ai_automation_opportunities": [
+    {{
+      "area": "Process area",
+      "opportunity": "Specific AI/automation opportunity",
+      "impact": "Expected business impact"
+    }},
+    {{
+      "area": "Process area 2",
+      "opportunity": "Opportunity 2",
+      "impact": "Impact 2"
+    }},
+    {{
+      "area": "Process area 3",
+      "opportunity": "Opportunity 3",
+      "impact": "Impact 3"
+    }}
+  ],
+  "competitive_context": "1-2 sentences about competitive landscape in their space",
+  "personalized_hook": "A 2-3 sentence personalized opening for an outreach email, referencing their specific business",
+  "recommended_next_steps": [
+    "Specific next step 1 SimplifIQ could help with",
+    "Specific next step 2",
+    "Specific next step 3"
+  ],
+  "data_confidence": "high / medium / low (based on how much real data was available)"
+}}
+
+Return only the JSON. No markdown, no explanation.
+"""
+
+    client = _claude_client()
+    if not client:
+        logger.info("ANTHROPIC_API_KEY not set — using scrape-based enrichment")
+        return _scrape_based_enrich(lead, scraped)
+
+    try:
+        resp = client.messages.create(
+            model="claude-opus-4-5",
+            max_tokens=1500,
+            messages=[{"role": "user", "content": prompt}],
+        )
+        raw = resp.content[0].text.strip()
+        raw = re.sub(r"^```(?:json)?\s*", "", raw)
+        raw = re.sub(r"\s*```$", "", raw)
+        data = json.loads(raw)
+        data["_enrichment_source"] = "ai"
+        return data
+    except Exception as e:
+        logger.error(f"AI enrichment failed: {e}")
+        fallback = _scrape_based_enrich(lead, scraped)
+        fallback["_enrichment_source"] = "scrape_fallback"
+        return fallback
+
+
+def enrich_company(lead: dict) -> dict:
+    """Main enrichment entry point."""
+    url = _normalize_url(lead.get("website", ""))
+    logger.info(f"Scraping {url or '(no website provided)'}")
+
+    scraped = _scrape_website(url)
+    logo_url = _get_logo_url(lead["company"], url)
+    ai_data = _ai_enrich(lead, scraped)
+    source = ai_data.pop("_enrichment_source", "unknown")
+
+    return {
+        "logo_url": logo_url,
+        "website_url": url,
+        "scraped": scraped,
+        "enrichment_source": source,
+        **ai_data,
     }
