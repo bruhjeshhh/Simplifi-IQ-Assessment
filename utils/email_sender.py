@@ -7,9 +7,14 @@ Supports SendGrid (preferred), SMTP fallback, and local dev outbox.
 import os
 import re
 import json
+import shutil
 import logging
+import smtplib
 import base64
 from datetime import datetime, timezone
+from email.mime.multipart import MIMEMultipart
+from email.mime.text import MIMEText
+from email.mime.application import MIMEApplication
 
 logger = logging.getLogger(__name__)
 
@@ -96,6 +101,51 @@ def _dev_outbox_enabled() -> bool:
     return not _email_configured()
 
 
+def _send_dev_outbox(lead: dict, pdf_path: str) -> str:
+    """Save email + PDF locally so the pipeline completes without SMTP/SendGrid."""
+    os.makedirs(OUTBOX_DIR, exist_ok=True)
+    ts = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+    safe_email = re.sub(r"[^a-zA-Z0-9._-]", "_", lead["email"])
+    folder = os.path.join(OUTBOX_DIR, f"{ts}_{safe_email}")
+    os.makedirs(folder, exist_ok=True)
+
+    shutil.copy2(pdf_path, os.path.join(folder, os.path.basename(pdf_path)))
+    with open(os.path.join(folder, "message.html"), "w", encoding="utf-8") as f:
+        f.write(_html_body(lead))
+
+    meta = {
+        "to": lead["email"],
+        "name": lead["name"],
+        "company": lead["company"],
+        "subject": f"Your AI Automation Report — {lead['company']}",
+        "pdf": os.path.basename(pdf_path),
+        "saved_at": datetime.now(timezone.utc).isoformat(),
+        "note": "Dev outbox — set SENDGRID_API_KEY or SMTP_* to send real email.",
+    }
+    with open(os.path.join(folder, "meta.json"), "w", encoding="utf-8") as f:
+        json.dump(meta, f, indent=2)
+
+    logger.info(f"Dev outbox: saved delivery package to {folder}")
+    return folder
+
+
+def send_report_email(lead: dict, pdf_path: str) -> str | None:
+    """
+    Send the PDF report. Uses SendGrid if SENDGRID_API_KEY is set,
+    otherwise SMTP, otherwise local dev outbox when enabled.
+    Returns outbox path when using dev mode, else None.
+    """
+    if _dev_outbox_enabled() and not _email_configured():
+        return _send_dev_outbox(lead, pdf_path)
+
+    sg_key = os.environ.get("SENDGRID_API_KEY", "").strip()
+    if sg_key:
+        _send_sendgrid(lead, pdf_path, sg_key)
+        return None
+    _send_smtp(lead, pdf_path)
+    return None
+
+
 def _send_sendgrid(lead: dict, pdf_path: str, api_key: str):
     import urllib.request
 
@@ -134,3 +184,38 @@ def _send_sendgrid(lead: dict, pdf_path: str, api_key: str):
         if resp.status not in (200, 202):
             raise RuntimeError(f"SendGrid returned {resp.status}")
     logger.info(f"Email sent via SendGrid to {lead['email']}")
+
+
+def _send_smtp(lead: dict, pdf_path: str):
+    host     = os.environ.get("SMTP_HOST", "smtp.gmail.com")
+    port     = int(os.environ.get("SMTP_PORT", 587))
+    user     = os.environ.get("SMTP_USER", "")
+    password = os.environ.get("SMTP_PASS", "")
+    from_email = os.environ.get("FROM_EMAIL", user)
+
+    if not user or not password:
+        raise RuntimeError(
+            "Email not configured. Set SENDGRID_API_KEY or SMTP_USER / SMTP_PASS env vars."
+        )
+
+    msg = MIMEMultipart("alternative")
+    msg["Subject"] = f"Your AI Automation Report — {lead['company']}"
+    msg["From"]    = from_email
+    msg["To"]      = lead["email"]
+
+    msg.attach(MIMEText("Please find your SimplifIQ report attached.", "plain"))
+    msg.attach(MIMEText(_html_body(lead), "html"))
+
+    with open(pdf_path, "rb") as f:
+        attachment = MIMEApplication(f.read(), _subtype="pdf")
+    attachment.add_header(
+        "Content-Disposition", "attachment",
+        filename=os.path.basename(pdf_path),
+    )
+    msg.attach(attachment)
+
+    with smtplib.SMTP(host, port) as server:
+        server.starttls()
+        server.login(user, password)
+        server.sendmail(from_email, [lead["email"]], msg.as_string())
+    logger.info(f"Email sent via SMTP to {lead['email']}")
