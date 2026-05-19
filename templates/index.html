@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SimplifIQ — AI-Powered Business Automation</title>
+</head>
+<body>
+<div class="page">
+
+  <aside class="left">
+    <div class="logo"><div class="logo-dot"></div>SimplifIQ</div>
+
+    <div class="hero-section">
+      <div class="eyebrow"><span class="eyebrow-line"></span>AI-Powered Outreach</div>
+      <h1 class="hero-title">Get your free<br/><em>AI Audit Report</em><br/>in minutes.</h1>
+      <p class="hero-sub">
+        Submit your company details and our AI will research your business, 
+        identify automation opportunities, and deliver a personalised report 
+        straight to your inbox — fully automated, zero human delay.
+      </p>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><span>Fill in your company details below</span></div>
+        <div class="step"><div class="step-num">2</div><span>Our AI enriches your profile using public data</span></div>
+        <div class="step"><div class="step-num">3</div><span>A personalized PDF report is generated</span></div>
+        <div class="step"><div class="step-num">4</div><span>Report lands in your inbox within seconds</span></div>
+      </div>
+    </div>
+
+    <div class="left-footer">© 2025 SimplifIQ · All rights reserved</div>
+  </aside>
+
+  <main class="right">
+    <div class="form-card">
+      <h2 class="form-heading">Request Your Report</h2>
+      <p class="form-sub">Takes 60 seconds · No credit card required</p>
+
+      <div class="fields">
+        <div class="row">
+          <div class="field">
+            <label>Full Name <span class="req">*</span></label>
+            <input type="text" id="name" placeholder="Jane Smith" />
+            <div class="field-err" id="err-name">Please enter your name.</div>
+          </div>
+          <div class="field">
+            <label>Work Email <span class="req">*</span></label>
+            <input type="email" id="email" placeholder="jane@company.com" />
+            <div class="field-err" id="err-email">Please enter a valid email.</div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label>Company Name <span class="req">*</span></label>
+            <input type="text" id="company" placeholder="Acme Corp" />
+            <div class="field-err" id="err-company">Company name is required.</div>
+          </div>
+          <div class="field">
+            <label>Company Website</label>
+            <input type="text" id="website" placeholder="https://acme.com" />
+            <div class="field-err" id="err-website">Please enter a valid URL.</div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label>Industry <span class="req">*</span></label>
+            <select id="industry">
+              <option value="" disabled selected>Select industry</option>
+              <option>SaaS / Software</option>
+              <option>Finance / Fintech</option>
+              <option>Consulting / Professional Services</option>
+              <option>E-commerce / Retail</option>
+              <option>Healthcare / Medtech</option>
+              <option>Real Estate</option>
+              <option>Marketing / Advertising</option>
+              <option>Legal</option>
+              <option>Manufacturing</option>
+              <option>Education / EdTech</option>
+              <option>Logistics / Supply Chain</option>
+              <option>Other</option>
+            </select>
+            <div class="field-err" id="err-industry">Please select your industry.</div>
+          </div>
+          <div class="field">
+            <label>Your Role</label>
+            <input type="text" id="role" placeholder="CEO, Head of Ops…" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Biggest Pain Points</label>
+          <textarea id="pain_points" placeholder="e.g. Manual reporting takes 2 days/week. Our sales team can't keep up with follow-ups…"></textarea>
+        </div>
+
+        <button class="submit-btn" id="submit-btn">
+          <span id="btn-text">Generate My Free Report</span>
+        </button>
+
+        <div id="global-err"></div>
+      </div>
+
+      <div id="status-panel">
+        <div class="status-header">Processing your report…</div>
+        <div class="pipeline-stages">
+          <div class="stage" id="s-validation">
+            <div class="stage-icon idle" id="i-validation">○</div>
+            <span>Validating form data</span>
+          </div>
+          <div class="stage" id="s-enrichment">
+            <div class="stage-icon idle" id="i-enrichment">○</div>
+            <span>Enriching company intelligence</span>
+          </div>
+          <div class="stage" id="s-pdf">
+            <div class="stage-icon idle" id="i-pdf">○</div>
+            <span>Generating personalized PDF report</span>
+          </div>
+          <div class="stage" id="s-email">
+            <div class="stage-icon idle" id="i-email">○</div>
+            <span>Sending report to your inbox</span>
+          </div>
+          <div class="stage" id="s-sheets">
+            <div class="stage-icon idle" id="i-sheets">○</div>
+            <span>Logging to lead tracker</span>
+          </div>
+          <div class="stage" id="s-drive">
+            <div class="stage-icon idle" id="i-drive">○</div>
+            <span>Archiving to Google Drive</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="success-banner">
+        <h3>Report on its way!</h3>
+        <p id="success-msg">Your personalized AI report has been generated and sent to your email. Check your inbox (and spam folder just in case).</p>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>
