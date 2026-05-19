@@ -4,6 +4,253 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SimplifIQ — AI-Powered Business Automation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:    #0A1628;
+      --navy2:   #0E1F3D;
+      --teal:    #00C2A8;
+      --teal2:   #00A891;
+      --slate:   #1E3A5F;
+      --mid:     #6B7C93;
+      --light:   #F4F7FB;
+      --white:   #FFFFFF;
+      --accent:  #FF6B35;
+      --red:     #E53E3E;
+      --border:  rgba(255,255,255,.1);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--navy);
+      color: var(--white);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 70% 20%, rgba(0,194,168,.12) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 10% 80%, rgba(30,58,95,.5) 0%, transparent 60%),
+        var(--navy);
+      pointer-events: none;
+    }
+
+    .page { position: relative; z-index: 1; display: flex; min-height: 100vh; }
+
+    .left {
+      width: 42%;
+      padding: 56px 52px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-right: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .logo {
+      display: flex; align-items: center; gap: 10px;
+      font-family: 'DM Serif Display', serif;
+      font-size: 22px; color: var(--white);
+    }
+    .logo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--teal); }
+
+    .hero-section { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 11px; font-weight: 600; letter-spacing: .12em;
+      color: var(--teal); text-transform: uppercase; margin-bottom: 24px;
+    }
+    .eyebrow-line { width: 28px; height: 1px; background: var(--teal); }
+
+    .hero-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(32px, 3.2vw, 48px);
+      line-height: 1.12;
+      letter-spacing: -.02em;
+      margin-bottom: 20px;
+    }
+    .hero-title em { font-style: italic; color: var(--teal); }
+
+    .hero-sub {
+      font-size: 15px; font-weight: 300; color: rgba(255,255,255,.65);
+      line-height: 1.7; max-width: 380px; margin-bottom: 36px;
+    }
+
+    .steps { display: flex; flex-direction: column; gap: 16px; }
+    .step {
+      display: flex; align-items: flex-start; gap: 14px;
+      font-size: 13px; color: rgba(255,255,255,.55); line-height: 1.5;
+      transition: color .2s;
+    }
+    .step:hover { color: rgba(255,255,255,.85); }
+    .step-num {
+      min-width: 24px; height: 24px; border-radius: 50%;
+      background: rgba(0,194,168,.15); border: 1px solid rgba(0,194,168,.3);
+      color: var(--teal); font-size: 11px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      margin-top: 1px;
+    }
+
+    .left-footer { font-size: 11px; color: rgba(255,255,255,.3); }
+
+    .right {
+      flex: 1;
+      padding: 56px 52px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .form-card {
+      max-width: 520px;
+      width: 100%;
+    }
+
+    .form-heading {
+      font-family: 'DM Serif Display', serif;
+      font-size: 26px; margin-bottom: 6px;
+    }
+    .form-sub { font-size: 13px; color: rgba(255,255,255,.5); margin-bottom: 36px; }
+
+    .fields { display: flex; flex-direction: column; gap: 0; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    .field { margin-bottom: 16px; }
+
+    label {
+      display: block;
+      font-size: 11px; font-weight: 600; letter-spacing: .1em;
+      color: rgba(255,255,255,.45); text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    label .req { color: var(--teal); margin-left: 2px; }
+
+    input, select, textarea {
+      width: 100%;
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      color: var(--white);
+      outline: none;
+      transition: border-color .2s, background .2s, box-shadow .2s;
+      appearance: none;
+    }
+    input::placeholder, textarea::placeholder { color: rgba(255,255,255,.25); }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--teal);
+      background: rgba(0,194,168,.07);
+      box-shadow: 0 0 0 3px rgba(0,194,168,.12);
+    }
+    input.error, select.error, textarea.error { border-color: var(--red); }
+
+    select option { background: var(--navy2); color: var(--white); }
+
+    textarea { resize: vertical; min-height: 96px; line-height: 1.6; }
+
+    .field-err {
+      font-size: 11px; color: var(--red); margin-top: 5px;
+      display: none;
+    }
+    .field-err.show { display: block; }
+
+    .submit-btn {
+      width: 100%;
+      margin-top: 8px;
+      padding: 16px;
+      background: var(--teal);
+      color: var(--navy);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px; font-weight: 700;
+      border: none; border-radius: 8px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      transition: background .2s, transform .15s, box-shadow .2s;
+      position: relative; overflow: hidden;
+    }
+    .submit-btn:hover:not(:disabled) {
+      background: var(--teal2);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(0,194,168,.25);
+    }
+    .submit-btn:active:not(:disabled) { transform: translateY(0); }
+    .submit-btn:disabled { opacity: .65; cursor: not-allowed; }
+
+    #status-panel {
+      margin-top: 28px; display: none;
+      border: 1px solid var(--border);
+      border-radius: 12px; overflow: hidden;
+    }
+    .status-header {
+      padding: 14px 18px;
+      background: rgba(255,255,255,.04);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px; font-weight: 600;
+      color: rgba(255,255,255,.5); letter-spacing: .08em; text-transform: uppercase;
+    }
+    .pipeline-stages { padding: 8px 0; }
+    .stage {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 18px;
+      font-size: 13px; color: rgba(255,255,255,.6);
+      border-bottom: 1px solid rgba(255,255,255,.04);
+      transition: background .2s;
+    }
+    .stage:last-child { border-bottom: none; }
+    .stage.active { background: rgba(0,194,168,.05); color: var(--white); }
+    .stage.done   { color: rgba(255,255,255,.8); }
+    .stage.fail   { color: #FC8181; }
+
+    .stage-icon { width: 22px; height: 22px; flex-shrink: 0; }
+    .dot-spinner {
+      width: 18px; height: 18px;
+      border: 2px solid rgba(0,194,168,.3);
+      border-top-color: var(--teal);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .check { color: var(--teal); font-size: 16px; }
+    .cross { color: var(--red); font-size: 14px; }
+    .idle  { color: rgba(255,255,255,.2); font-size: 14px; }
+
+    #success-banner {
+      display: none; margin-top: 20px;
+      padding: 20px 22px;
+      background: rgba(0,194,168,.1);
+      border: 1px solid rgba(0,194,168,.3);
+      border-radius: 10px;
+    }
+    #success-banner h3 { font-family: 'DM Serif Display'; font-size: 18px; color: var(--teal); margin-bottom: 6px; }
+    #success-banner p  { font-size: 13px; color: rgba(255,255,255,.6); line-height: 1.6; }
+
+    #global-err {
+      display: none; margin-top: 14px; padding: 12px 14px;
+      background: rgba(229,62,62,.1); border: 1px solid rgba(229,62,62,.3);
+      border-radius: 8px; font-size: 13px; color: #FC8181;
+    }
+
+    @media (max-width: 900px) {
+      .page { flex-direction: column; }
+      .left  { width: 100%; height: auto; position: static; padding: 40px 28px 32px; border-right: none; border-bottom: 1px solid var(--border); }
+      .right { padding: 36px 28px 56px; }
+      .row   { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
 <div class="page">
@@ -93,8 +340,9 @@
           <textarea id="pain_points" placeholder="e.g. Manual reporting takes 2 days/week. Our sales team can't keep up with follow-ups…"></textarea>
         </div>
 
-        <button class="submit-btn" id="submit-btn">
+        <button class="submit-btn" id="submit-btn" onclick="submitForm()">
           <span id="btn-text">Generate My Free Report</span>
+          <svg id="btn-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
         </button>
 
         <div id="global-err"></div>
@@ -137,5 +385,145 @@
     </div>
   </main>
 </div>
+
+<script>
+  const STAGES_ORDER = ['validation','enrichment','pdf','email','sheets','drive'];
+
+  function setStage(id, state) {
+    const stageEl = document.getElementById('s-' + id);
+    const iconEl  = document.getElementById('i-' + id);
+    stageEl.className = 'stage ' + state;
+    if (state === 'active') {
+      iconEl.outerHTML = `<div class="stage-icon dot-spinner" id="i-${id}"></div>`;
+    } else if (state === 'done') {
+      document.getElementById('i-' + id).outerHTML = `<div class="stage-icon check" id="i-${id}">&#10003;</div>`;
+    } else if (state === 'fail') {
+      document.getElementById('i-' + id).outerHTML = `<div class="stage-icon cross" id="i-${id}">&#10007;</div>`;
+    }
+  }
+
+  function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+  function validate() {
+    let ok = true;
+    const fields = [
+      { id: 'name',     err: 'err-name',     check: v => v.trim().length > 0 },
+      { id: 'email',    err: 'err-email',    check: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) },
+      { id: 'company',  err: 'err-company',  check: v => v.trim().length > 0 },
+      { id: 'website',  err: 'err-website',  check: v => !v.trim() || /^(https?:\/\/)?[\w\-]+(\.[\w\-]+)+/.test(v) },
+      { id: 'industry', err: 'err-industry', check: v => v !== '' },
+    ];
+    fields.forEach(f => {
+      const el  = document.getElementById(f.id);
+      const err = document.getElementById(f.err);
+      if (!f.check(el.value)) {
+        el.classList.add('error');
+        err.classList.add('show');
+        ok = false;
+      } else {
+        el.classList.remove('error');
+        err.classList.remove('show');
+      }
+    });
+    return ok;
+  }
+
+  async function submitForm() {
+    document.getElementById('global-err').style.display = 'none';
+    if (!validate()) return;
+
+    const btn  = document.getElementById('submit-btn');
+    btn.disabled = true;
+    document.getElementById('btn-text').textContent = 'Processing…';
+    document.getElementById('btn-arrow').style.display = 'none';
+
+    document.getElementById('status-panel').style.display = 'block';
+    document.getElementById('success-banner').style.display = 'none';
+
+    setStage('validation', 'active');
+    await sleep(600);
+    setStage('validation', 'done');
+
+    setStage('enrichment', 'active');
+
+    const payload = {
+      name:        document.getElementById('name').value,
+      email:       document.getElementById('email').value,
+      company:     document.getElementById('company').value,
+      website:     document.getElementById('website').value,
+      industry:    document.getElementById('industry').value,
+      role:        document.getElementById('role').value,
+      pain_points: document.getElementById('pain_points').value,
+    };
+
+    try {
+      const responsePromise = fetch('/api/submit-lead', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      await sleep(2000);
+      setStage('enrichment', 'done');
+      setStage('pdf', 'active');
+
+      const resp = await responsePromise;
+      const data = await resp.json();
+
+      if (!resp.ok || !data.success) {
+        const msg = data.errors ? data.errors.join(' ') : (data.error || 'Something went wrong. Please try again.');
+        showGlobalError(msg);
+        STAGES_ORDER.forEach(s => {
+          const el = document.getElementById('s-' + s);
+          if (el.classList.contains('active')) setStage(s, 'fail');
+        });
+        return;
+      }
+
+      const stages = data.pipeline?.stages || {};
+
+      setStage('pdf', 'done');
+      setStage('email', 'active');
+      await sleep(500);
+      setStage('email', stages.email === 'success' ? 'done' : 'fail');
+
+      setStage('sheets', 'active');
+      await sleep(300);
+      setStage('sheets', stages.sheets_log === 'success' ? 'done' : 'fail');
+
+      setStage('drive', 'active');
+      await sleep(300);
+      setStage('drive', stages.drive_upload === 'success' ? 'done' : 'fail');
+
+      await sleep(400);
+      document.getElementById('success-banner').style.display = 'block';
+      document.getElementById('success-msg').textContent =
+        `Your personalized AI report for ${payload.company} has been generated and sent to ${payload.email}. Check your inbox!`;
+
+    } catch (e) {
+      showGlobalError('Network error — please check your connection and try again.');
+      STAGES_ORDER.forEach(s => {
+        if (document.getElementById('s-' + s).classList.contains('active')) setStage(s, 'fail');
+      });
+    } finally {
+      btn.disabled = false;
+      document.getElementById('btn-text').textContent = 'Generate My Free Report';
+      document.getElementById('btn-arrow').style.display = '';
+    }
+  }
+
+  function showGlobalError(msg) {
+    const el = document.getElementById('global-err');
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+
+  ['name','email','company','website','industry'].forEach(id => {
+    document.getElementById(id).addEventListener('input', () => {
+      document.getElementById(id).classList.remove('error');
+      document.getElementById('err-' + id).classList.remove('show');
+    });
+  });
+</script>
 </body>
 </html>
