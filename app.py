@@ -121,6 +121,22 @@ def submit_lead():
     })
 
 
+@app.route("/api/health")
+def health():
+    return jsonify({
+        "status": "ok",
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "config": {
+            "anthropic": bool(_claude_client()),
+            "email_sendgrid": bool(os.environ.get("SENDGRID_API_KEY", "").strip()),
+            "email_smtp": _email_configured() and not os.environ.get("SENDGRID_API_KEY", "").strip(),
+            "email_dev_outbox": _dev_outbox_enabled() and not _email_configured(),
+            "google_sheets": bool(os.environ.get("SHEETS_ID") and os.environ.get("GOOGLE_SERVICE_ACCOUNT_JSON")),
+            "google_drive": bool(os.environ.get("DRIVE_FOLDER_ID") and os.environ.get("GOOGLE_SERVICE_ACCOUNT_JSON")),
+        },
+    })
+
+
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
     app.run(debug=os.environ.get("FLASK_DEBUG", "false").lower() == "true", port=port)
