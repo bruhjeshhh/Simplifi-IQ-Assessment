@@ -6,7 +6,9 @@ Supports SendGrid (preferred), SMTP fallback, and local dev outbox.
 
 import os
 import re
+import json
 import logging
+import base64
 from datetime import datetime, timezone
 
 logger = logging.getLogger(__name__)
@@ -92,3 +94,43 @@ def _dev_outbox_enabled() -> bool:
     if flag in ("0", "false", "no", "off"):
         return False
     return not _email_configured()
+
+
+def _send_sendgrid(lead: dict, pdf_path: str, api_key: str):
+    import urllib.request
+
+    with open(pdf_path, "rb") as f:
+        pdf_b64 = base64.b64encode(f.read()).decode()
+
+    payload = {
+        "personalizations": [{"to": [{"email": lead["email"], "name": lead["name"]}]}],
+        "from": {
+            "email": os.environ.get("FROM_EMAIL", "reports@simplifiq.ai"),
+            "name": "SimplifIQ Intelligence",
+        },
+        "subject": f"Your AI Automation Report — {lead['company']}",
+        "content": [
+            {"type": "text/plain", "value": f"Hi {lead['name']},\n\nPlease find your SimplifIQ report attached.\n\nBest,\nSimplif IQ Team"},
+            {"type": "text/html", "value": _html_body(lead)},
+        ],
+        "attachments": [{
+            "content": pdf_b64,
+            "type": "application/pdf",
+            "filename": os.path.basename(pdf_path),
+            "disposition": "attachment",
+        }],
+    }
+
+    req = urllib.request.Request(
+        "https://api.sendgrid.com/v3/mail/send",
+        data=json.dumps(payload).encode(),
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+        },
+        method="POST",
+    )
+    with urllib.request.urlopen(req) as resp:
+        if resp.status not in (200, 202):
+            raise RuntimeError(f"SendGrid returned {resp.status}")
+    logger.info(f"Email sent via SendGrid to {lead['email']}")
