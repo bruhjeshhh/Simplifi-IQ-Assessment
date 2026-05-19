@@ -103,3 +103,120 @@ def _get_logo_url(company: str, website: str) -> str:
         except Exception:
             pass
     return ""
+
+
+def _scrape_based_enrich(lead: dict, scraped: dict) -> dict:
+    """Build structured report fields from scraped site data when AI is unavailable."""
+    company = lead["company"]
+    industry = lead.get("industry") or "their sector"
+    role = lead.get("role") or "your team"
+    pain = lead.get("pain_points") or ""
+
+    desc = (
+        scraped.get("description")
+        or scraped.get("og_description")
+        or scraped.get("title")
+        or ""
+    ).strip()
+    title = (scraped.get("title") or "").strip()
+
+    if desc:
+        company_summary = (
+            f"{company} — {desc[:400]}"
+            if company.lower() not in desc.lower()[:80]
+            else desc[:500]
+        )
+    elif title:
+        company_summary = f"{company} ({title}) operates in the {industry} space."
+    else:
+        company_summary = (
+            f"{company} is a {industry} organization. "
+            f"We prepared this brief using the details you shared at intake."
+        )
+
+    pain_lower = pain.lower()
+    challenges = []
+    if pain:
+        challenges.append(f"Addressing: {pain}")
+    challenges.extend([
+        "Scaling personalized outreach without adding headcount",
+        "Turning operational data into timely client-facing insights",
+        "Reducing manual research before every sales conversation",
+    ])
+
+    opportunities = []
+    if "lead" in pain_lower or "follow" in pain_lower or "outreach" in pain_lower:
+        opportunities.append({
+            "area": "Lead intake & follow-up",
+            "opportunity": "Automate enrichment, audit PDFs, and personalized first-touch emails on form submit",
+            "impact": "Same-day, on-brand responses for every inbound lead",
+        })
+    if "report" in pain_lower or "audit" in pain_lower:
+        opportunities.append({
+            "area": "Reporting & audits",
+            "opportunity": "Generate domain-specific audit packs from public signals + CRM context",
+            "impact": "Hours saved per prospect; consistent executive-ready deliverables",
+        })
+    if not opportunities:
+        opportunities = [
+            {
+                "area": "Lead operations",
+                "opportunity": "End-to-end intake → research → PDF → email with zero manual steps",
+                "impact": "Faster time-to-first-value for inbound prospects",
+            },
+            {
+                "area": "Client intelligence",
+                "opportunity": "Continuous company monitoring and refreshed talking points",
+                "impact": "Sharper discovery calls and higher reply rates",
+            },
+            {
+                "area": "Workflow automation",
+                "opportunity": "Connect forms, enrichment, document generation, and delivery",
+                "impact": "Team capacity redirected to closing, not admin",
+            },
+        ]
+
+    hook_parts = [f"Hi {lead['name'].split()[0]},"]
+    if desc:
+        hook_parts.append(
+            f"After reviewing {company}'s positioning — {desc[:220].rstrip('.')} — "
+            f"we mapped a few high-impact automation opportunities for {role}."
+        )
+    elif pain:
+        hook_parts.append(
+            f"Based on what you shared about {pain[:120]}, "
+            f"we put together a tailored intelligence brief for {company}."
+        )
+    else:
+        hook_parts.append(
+            f"We prepared a focused automation intelligence brief for {company} "
+            f"to support your next growth initiatives."
+        )
+
+    confidence = "medium" if desc or scraped.get("raw_text") else "low"
+    if scraped.get("raw_text") and len(scraped["raw_text"]) > 500:
+        confidence = "medium-high"
+
+    return {
+        "company_summary": company_summary,
+        "industry": lead.get("industry") or "Not publicly available",
+        "target_customers": "Inferred from website positioning and sector signals",
+        "key_value_proposition": desc[:200] if desc else f"Growth and efficiency for {industry} teams",
+        "estimated_size": "SMB to mid-market (inferred from public footprint)",
+        "likely_tech_stack": ["Web", "CRM", "Email automation", "Analytics"],
+        "business_model": "B2B services / SaaS (inferred)",
+        "key_challenges": challenges[:3],
+        "ai_automation_opportunities": opportunities[:3],
+        "competitive_context": (
+            f"Organizations like {company} in {industry} increasingly compete on speed-to-insight "
+            f"and personalized first impressions."
+        ),
+        "personalized_hook": " ".join(hook_parts),
+        "recommended_next_steps": [
+            f"Pilot automated intake → report delivery for {company}",
+            "Integrate with your existing form or CRM webhook",
+            "Review ROI on manual research hours reclaimed per lead",
+        ],
+        "data_confidence": confidence,
+        "_enrichment_source": "scrape",
+    }
